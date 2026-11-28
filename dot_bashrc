@@ -2,31 +2,83 @@
 # ~/.bashrc
 #
 
-# If not running interactively, don't do anything
+# ─────────────────────────────────────────────
+# 0. Interactive shell guard
+# ─────────────────────────────────────────────
 [[ $- != *i* ]] && return
 
-alias ls='ls --color=auto'
-alias grep='grep --color=auto'
-PS1='[\u@\h \W]\$ '
-if [[ -f "$HOME/.cache/wal/sequences" ]]; then
-    (cat $HOME/.cache/wal/sequences)
-fi
-# bun
+
+# ─────────────────────────────────────────────
+# 1. Environment variables
+# ─────────────────────────────────────────────
+
+# SSH agent
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+
+# Bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# starship
+
+# ─────────────────────────────────────────────
+# 2. Toolchain setup
+# ─────────────────────────────────────────────
+
+# Rust
+. "$HOME/.cargo/env"
+
+
+# ─────────────────────────────────────────────
+# 3. fzf (must be sourced before interactive features)
+# ─────────────────────────────────────────────
+
+# key bindings (Ctrl+T, Ctrl+R, Alt+C)
+[[ -f /usr/share/fzf/key-bindings.bash ]] && \
+    source /usr/share/fzf/key-bindings.bash
+
+# completion
+[[ -f /usr/share/fzf/completion.bash ]] && \
+    source /usr/share/fzf/completion.bash
+
+
+# ─────────────────────────────────────────────
+# 4. Shell functions
+# ─────────────────────────────────────────────
+
+function y() {
+    local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+    command yazi "$@" --cwd-file="$tmp"
+    IFS= read -r -d '' cwd < "$tmp"
+    [ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd"
+    command rm -f -- "$tmp"
+}
+
+
+# ─────────────────────────────────────────────
+# 5. Aliases
+# ─────────────────────────────────────────────
+
+alias grep='grep --color=auto'
+alias ls="eza --long --header -all --smart-group --total-size --no-user --git"
+alias cat="bat"
+alias cl="clear"
+
+
+# ─────────────────────────────────────────────
+# 6. CLI tool initialization
+# ─────────────────────────────────────────────
+
+# mise (runtime manager)
+eval "$(mise activate bash)"
+
+# zoxide (cd replacement)
+eval "$(zoxide init bash)"
+
+# ─────────────────────────────────────────────
+# 7. Prompt
+# ─────────────────────────────────────────────
+
 eval "$(starship init bash)"
 
-# zoxide
-eval "$(zoxide init bash --cmd cd)"
-
-# my aliases
-alias ls="eza -l -h -a --smart-group --total-size --no-user --git"
-alias cat="bat"
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
-. "$HOME/.cargo/env"
+# uv
+export PATH="/home/sven/.local/bin:$PATH"
