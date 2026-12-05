@@ -9,7 +9,6 @@ packages:
         - power-profiles-daemon
         - sudo
         - upower
-        - zram-generator
 
       shell:
         - bat
@@ -52,10 +51,6 @@ packages:
 
       fonts:
         - ttf-firacode-nerd
-
-      security:
-        - bitwarden
-        - bitwarden-cli
 
     special:
       aur-helper:
