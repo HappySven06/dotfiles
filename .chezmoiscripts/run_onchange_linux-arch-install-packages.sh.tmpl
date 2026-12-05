@@ -5,7 +5,7 @@ set -e
 
 {{- $pacmanPackages := list }}
 
-{{- range $group, $pkgs := .packages.linux-arch.pacman }}
+{{- range $group, $pkgs := index .packages "linux-arch" "pacman" }}
     {{- range $pkgs }}
         {{- $pacmanPackages = append $pacmanPackages . }}
     {{- end }}
@@ -23,7 +23,7 @@ if ! command -v yay >/dev/null 2>&1; then
     rm -rf yay-bin
 fi
 
-{{- range $group, $pkgs := .packages.linux-arch.yay }}
+{{- range $group, $pkgs := index .packages "linux-arch" "yay" }}
     {{- range $pkgs }}
 yay -S --needed {{ . }}
     {{- end }}
