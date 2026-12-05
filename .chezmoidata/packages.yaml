@@ -41,7 +41,7 @@ packages:
         - greetd-tuigreet
         - mako
         - quickshell
-        - wofy
+        - wofi
         - hyprpolkitagent
         - wl-clipboard
         - xdg-desktop-portal-hyprland
